@@ -10,7 +10,13 @@
             <div class="col-lg-6">
                 <div class="card h-100"><div class="card-body">
                     <h2 class="h5">Данные профиля</h2>
-                    <p class="small text-secondary mb-3">Username: <strong>&#64;{{ $user->username }}</strong> (изменить нельзя — на него ведут ссылки)</p>
+                    <p class="small text-secondary mb-3">
+                        Username: <strong>&#64;{{ $user->username }}</strong>
+                        @if ($user->isFixedAdmin())
+                            <span class="badge text-bg-warning ms-1">фиксированный admin</span>
+                        @endif
+                        (изменить нельзя — на него ведут ссылки)
+                    </p>
 
                     @if (session('status') === 'profile-updated')
                         <div class="alert alert-success py-2">Сохранено.</div>
@@ -69,23 +75,34 @@
             </div>
 
             <div class="col-12">
-                <div class="card border-danger"><div class="card-body">
-                    <h2 class="h5 text-danger">Удаление аккаунта</h2>
-                    <p class="small text-secondary">Аккаунт и все его фильмы и комментарии будут удалены. Для подтверждения введите пароль.</p>
-                    <form method="POST" action="{{ route('profile.destroy') }}" class="row g-2 align-items-start"
-                          onsubmit="return confirm('Удалить аккаунт безвозвратно?')">
-                        @csrf
-                        @method('DELETE')
-                        <div class="col-md-5">
-                            <input type="password" name="password" placeholder="Пароль" required
-                                   class="form-control @if ($errors->userDeletion->has('password')) is-invalid @endif">
-                            <div class="invalid-feedback">{{ $errors->userDeletion->first('password') }}</div>
-                        </div>
-                        <div class="col-auto">
-                            <button type="submit" class="btn btn-danger">Удалить аккаунт</button>
-                        </div>
-                    </form>
-                </div></div>
+                @if ($user->isFixedAdmin() || $user->is_admin)
+                    <div class="card border-warning"><div class="card-body">
+                        <h2 class="h5 text-warning-emphasis mb-1">
+                            <i class="fa-solid fa-shield-halved me-1"></i>Фиксированный администратор
+                        </h2>
+                        <p class="small text-secondary mb-0">
+                            Этот аккаунт является единственным фиксированным администратором системы. Удаление аккаунта и снятие прав администратора заблокированы.
+                        </p>
+                    </div></div>
+                @else
+                    <div class="card border-danger"><div class="card-body">
+                        <h2 class="h5 text-danger">Удаление аккаунта</h2>
+                        <p class="small text-secondary">Аккаунт и все его фильмы и комментарии будут удалены. Для подтверждения введите пароль.</p>
+                        <form method="POST" action="{{ route('profile.destroy') }}" class="row g-2 align-items-start"
+                              onsubmit="return confirm('Удалить аккаунт безвозвратно?')">
+                            @csrf
+                            @method('DELETE')
+                            <div class="col-md-5">
+                                <input type="password" name="password" placeholder="Пароль" required
+                                       class="form-control @if ($errors->userDeletion->has('password')) is-invalid @endif">
+                                <div class="invalid-feedback">{{ $errors->userDeletion->first('password') }}</div>
+                            </div>
+                            <div class="col-auto">
+                                <button type="submit" class="btn btn-danger">Удалить аккаунт</button>
+                            </div>
+                        </form>
+                    </div></div>
+                @endif
             </div>
         </div>
     </main>

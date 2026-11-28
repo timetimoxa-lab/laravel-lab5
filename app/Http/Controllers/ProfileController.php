@@ -38,15 +38,20 @@ class ProfileController extends Controller
     }
 
     /**
-     * Delete the user's account.
+     * Delete the user's account (blocked for the single fixed admin).
      */
     public function destroy(Request $request): RedirectResponse
     {
+        $user = $request->user();
+
+        if ($user->isFixedAdmin() || $user->is_admin) {
+            return Redirect::route('profile.edit')
+                ->withErrors(['password' => 'Нельзя удалить единственного фиксированного администратора.'], 'userDeletion');
+        }
+
         $request->validateWithBag('userDeletion', [
             'password' => ['required', 'current_password'],
         ]);
-
-        $user = $request->user();
 
         Auth::logout();
 
