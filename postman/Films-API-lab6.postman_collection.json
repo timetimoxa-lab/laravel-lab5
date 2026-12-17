@@ -1,0 +1,307 @@
+{
+  "info": {
+    "name": "Фильмография Николсона — REST API (ЛР 6: Passport + GET)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Перед запуском: в профиле сайта сгенерируйте токен и вставьте его в переменную token."
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:8000"
+    },
+    {
+      "key": "token",
+      "value": "ВСТАВЬТЕ_ТОКЕН_ИЗ_ПРОФИЛЯ"
+    },
+    {
+      "key": "film_id",
+      "value": "1"
+    },
+    {
+      "key": "comment_id",
+      "value": "1"
+    }
+  ],
+  "item": [
+    {
+      "name": "Авторизация",
+      "item": [
+        {
+          "name": "Кто я (владелец токена)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/user",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "user"
+              ]
+            },
+            "description": "Проверка токена. Без токена вернёт 401 в JSON."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Фильмы (основная сущность)",
+      "item": [
+        {
+          "name": "Список фильмов",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/films?per_page=5",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "films"
+              ],
+              "query": [
+                {
+                  "key": "per_page",
+                  "value": "5"
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Поиск и сортировка",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/films?search=квартал&sort=title&order=desc",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "films"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "квартал"
+                },
+                {
+                  "key": "sort",
+                  "value": "title"
+                },
+                {
+                  "key": "order",
+                  "value": "desc"
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Фильмы пользователя",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/films?user=ivan",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "films"
+              ],
+              "query": [
+                {
+                  "key": "user",
+                  "value": "ivan"
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Удалённые фильмы (только @admin)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/films?trashed=only",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "films"
+              ],
+              "query": [
+                {
+                  "key": "trashed",
+                  "value": "only"
+                }
+              ]
+            },
+            "description": "Для обычного пользователя вернёт 403."
+          }
+        },
+        {
+          "name": "Один фильм + комментарии",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/films/{{film_id}}?include=comments",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "films",
+                "{{film_id}}"
+              ],
+              "query": [
+                {
+                  "key": "include",
+                  "value": "comments"
+                }
+              ]
+            },
+            "description": ""
+          }
+        }
+      ]
+    },
+    {
+      "name": "Комментарии (вспомогательная сущность)",
+      "item": [
+        {
+          "name": "Список комментариев",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/comments?per_page=10",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "comments"
+              ],
+              "query": [
+                {
+                  "key": "per_page",
+                  "value": "10"
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Комментарии фильма",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/films/{{film_id}}/comments",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "films",
+                "{{film_id}}",
+                "comments"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Один комментарий",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/comments/{{comment_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "comments",
+                "{{comment_id}}"
+              ]
+            },
+            "description": ""
+          }
+        }
+      ]
+    }
+  ]
+}

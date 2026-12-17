@@ -135,6 +135,12 @@ class User extends Authenticatable
         return $this->hasMany(Comment::class);
     }
 
+    /** Комментарии, которые лайкнул пользователь (M-N) */
+    public function likedComments(): BelongsToMany
+    {
+        return $this->belongsToMany(Comment::class, 'comment_likes')->withTimestamps();
+    }
+
     /** Друзья: users <-> users через таблицу friendships (M-N) */
     public function friends(): BelongsToMany
     {

@@ -18,12 +18,16 @@ use Intervention\Image\ImageManager;
 
 class FilmController extends Controller
 {
-    /** Все (не удалённые) фильмы всех пользователей */
-    public function index(): View
+    /** Все (не удалённые) фильмы всех пользователей + отдельный блок удалённых для администратора */
+    public function index(Request $request): View
     {
         $films = Film::with(['user', 'awards'])->orderBy('released_at')->get();
 
-        return view('films.index', compact('films'));
+        $trashedFilms = $request->user()?->isFixedAdmin()
+            ? Film::onlyTrashed()->with(['user', 'awards'])->orderByDesc('deleted_at')->get()
+            : collect();
+
+        return view('films.index', compact('films', 'trashedFilms'));
     }
 
     public function create(): View
@@ -61,7 +65,7 @@ class FilmController extends Controller
             Gate::authorize('restore-film', $film);
         }
 
-        $film->load(['user', 'awards', 'comments.user']);
+        $film->load(['user', 'awards', 'comments.user', 'comments.likes']);
 
         $friendIds = $request->user()->friends()->pluck('users.id');
 

@@ -14,7 +14,7 @@ class FilmSeeder extends Seeder
         $films = [
             [
                 'slug' => 'chinatown',
-                'owner' => 'ivan',
+                'owner' => 'user1',
                 'title' => 'Китайский квартал',
                 'original_title' => 'Chinatown',
                 'genre' => 'Неонуар, детектив',
@@ -30,7 +30,7 @@ class FilmSeeder extends Seeder
             ],
             [
                 'slug' => 'cuckoo',
-                'owner' => 'ivan',
+                'owner' => 'user1',
                 'title' => 'Пролетая над гнездом кукушки',
                 'original_title' => "One Flew Over the Cuckoo's Nest",
                 'genre' => 'Драма',
@@ -46,7 +46,7 @@ class FilmSeeder extends Seeder
             ],
             [
                 'slug' => 'terms',
-                'owner' => 'maria',
+                'owner' => 'timofei',
                 'title' => 'Условия нежности',
                 'original_title' => 'Terms of Endearment',
                 'genre' => 'Драма, мелодрама',
@@ -62,7 +62,7 @@ class FilmSeeder extends Seeder
             ],
             [
                 'slug' => 'fewgood',
-                'owner' => 'maria',
+                'owner' => 'timofei',
                 'title' => 'Несколько хороших парней',
                 'original_title' => 'A Few Good Men',
                 'genre' => 'Судебная драма',
@@ -78,7 +78,7 @@ class FilmSeeder extends Seeder
             ],
             [
                 'slug' => 'asgood',
-                'owner' => 'ivan',
+                'owner' => 'user1',
                 'title' => 'Лучше не бывает',
                 'original_title' => 'As Good as It Gets',
                 'genre' => 'Романтическая комедия',
@@ -94,7 +94,7 @@ class FilmSeeder extends Seeder
             ],
         ];
 
-        $users = User::pluck('id', 'username');   // ['ivan' => 2, 'maria' => 3, ...]
+        $users = User::pluck('id', 'username');   
         $n = count($films);
 
         foreach ($films as $i => $item) {

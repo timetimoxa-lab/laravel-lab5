@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\CommentController;
+use App\Http\Controllers\CommentLikeController;
 use App\Http\Controllers\FeedController;
 use App\Http\Controllers\FilmController;
 use App\Http\Controllers\FriendController;
@@ -25,9 +26,10 @@ Route::middleware('auth')->group(function () {
     Route::patch('films/{film}/restore', [FilmController::class, 'restore'])->withTrashed()->name('films.restore');
     Route::delete('films/{film}/force', [FilmController::class, 'forceDestroy'])->withTrashed()->name('films.force-destroy');
 
-    // ---- Комментарии (вспомогательная сущность) ----
+    // ---- Комментарии и лайки комментариев ----
     Route::post('films/{film}/comments', [CommentController::class, 'store'])->name('comments.store');
     Route::delete('comments/{comment}', [CommentController::class, 'destroy'])->name('comments.destroy');
+    Route::post('comments/{comment}/like', [CommentLikeController::class, 'toggle'])->name('comments.like');
 
     // ---- Пользователи: ссылки по username, а не по ID ----
     Route::get('users', [UserController::class, 'index'])->name('users.index');

@@ -119,6 +119,8 @@
 
                 @forelse ($film->comments as $comment)
                     @php($byFriend = $friendIds->contains($comment->user_id))
+                    @php($isLiked = $comment->isLikedBy(auth()->user()))
+                    @php($likesCount = $comment->likes->count())
                     <div class="card mb-2 {{ $byFriend ? 'border-warning border-2 bg-warning-subtle' : '' }}">
                         <div class="card-body py-2">
                             <div class="d-flex justify-content-between align-items-start gap-2">
@@ -136,16 +138,29 @@
                                     @if ($byFriend)<span class="badge text-bg-warning ms-1">друг</span>@endif
                                     <span class="text-secondary small ms-2">{{ $comment->created_at->format('d.m.Y H:i') }}</span>
                                 </div>
-                                @can('delete-comment', $comment)
-                                    <form action="{{ route('comments.destroy', $comment) }}" method="POST"
-                                          onsubmit="return confirm('Удалить комментарий?')">
+                                <div class="d-flex align-items-center gap-1">
+                                    <form action="{{ route('comments.like', $comment) }}" method="POST"
+                                          class="js-comment-like-form" data-comment-id="{{ $comment->id }}">
                                         @csrf
-                                        @method('DELETE')
-                                        <button type="submit" class="btn btn-sm btn-outline-danger" title="Удалить комментарий">
-                                            <i class="fa-solid fa-xmark"></i>
+                                        <button type="submit"
+                                                class="btn btn-sm {{ $isLiked ? 'btn-danger' : 'btn-outline-danger' }} js-like-btn"
+                                                title="{{ $isLiked ? 'Убрать лайк' : 'Поставить лайк' }}"
+                                                aria-pressed="{{ $isLiked ? 'true' : 'false' }}">
+                                            <i class="{{ $isLiked ? 'fa-solid' : 'fa-regular' }} fa-heart me-1 js-like-icon"></i>
+                                            <span class="js-like-count">{{ $likesCount }}</span>
                                         </button>
                                     </form>
-                                @endcan
+                                    @can('delete-comment', $comment)
+                                        <form action="{{ route('comments.destroy', $comment) }}" method="POST"
+                                              onsubmit="return confirm('Удалить комментарий?')">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="btn btn-sm btn-outline-danger" title="Удалить комментарий">
+                                                <i class="fa-solid fa-xmark"></i>
+                                            </button>
+                                        </form>
+                                    @endcan
+                                </div>
                             </div>
                             <p class="mb-0 mt-1">{{ $comment->body }}</p>
                         </div>
@@ -168,4 +183,54 @@
             </section>
         @endunless
     </main>
+
+    <script>
+    document.addEventListener('DOMContentLoaded', () => {
+        document.querySelectorAll('.js-comment-like-form').forEach((form) => {
+            form.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const btn = form.querySelector('.js-like-btn');
+                const icon = form.querySelector('.js-like-icon');
+                const countEl = form.querySelector('.js-like-count');
+                if (!btn || btn.dataset.loading === '1') return;
+
+                btn.dataset.loading = '1';
+                try {
+                    const tokenInput = form.querySelector('input[name="_token"]');
+                    const res = await fetch(form.action, {
+                        method: 'POST',
+                        headers: {
+                            'Accept': 'application/json',
+                            'X-Requested-With': 'XMLHttpRequest',
+                            'X-CSRF-TOKEN': tokenInput ? tokenInput.value : '',
+                        },
+                    });
+                    if (!res.ok) {
+                        form.submit();
+                        return;
+                    }
+                    const data = await res.json();
+                    const liked = Boolean(data.liked);
+
+                    btn.classList.toggle('btn-danger', liked);
+                    btn.classList.toggle('btn-outline-danger', !liked);
+                    btn.setAttribute('aria-pressed', liked ? 'true' : 'false');
+                    btn.title = liked ? 'Убрать лайк' : 'Поставить лайк';
+
+                    if (icon) {
+                        icon.classList.toggle('fa-solid', liked);
+                        icon.classList.toggle('fa-regular', !liked);
+                    }
+                    if (countEl) {
+                        countEl.textContent = String(data.likes_count);
+                    }
+                } catch (_) {
+                    form.submit();
+                } finally {
+                    delete btn.dataset.loading;
+                }
+            });
+        });
+    });
+    </script>
 @endsection
