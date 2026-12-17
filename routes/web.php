@@ -50,3 +50,6 @@ Route::middleware('auth')->group(function () {
 
 // login, register, logout, forgot-password и т.д. (добавляет Breeze)
 require __DIR__ . '/auth.php';
+
+// ЛР 6: выпуск OAuth2-токенов в профиле
+require __DIR__ . '/profile-tokens.php';

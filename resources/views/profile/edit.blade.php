@@ -105,5 +105,8 @@
                 @endif
             </div>
         </div>
+        <div class="mt-4" id="api">
+            @include('profile._api-tokens')
+        </div>
     </main>
 @endsection
