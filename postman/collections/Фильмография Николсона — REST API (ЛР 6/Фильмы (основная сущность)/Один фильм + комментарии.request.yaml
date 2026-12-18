@@ -1,0 +1,8 @@
+$kind: http-request
+url: "{{base_url}}/api/films/{{film_id}}?include=comments"
+method: GET
+headers:
+  Accept: application/json
+queryParams:
+  include: comments
+order: 5000

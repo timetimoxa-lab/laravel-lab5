@@ -3,34 +3,40 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Api\FilmRequest;
 use App\Http\Resources\FilmResource;
 use App\Models\Comment;
 use App\Models\Film;
+use App\Support\Api\PosterStorage;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Support\Arr;
 
-/** REST API основной сущности (фильмы): получение списка и записи */
+/** REST API основной сущности (фильмы) */
 class FilmController extends Controller
 {
     /** GET /api/films — список с фильтрами, сортировкой и постраничным выводом */
     public function index(Request $request): AnonymousResourceCollection
     {
         $params = $request->validate([
-            'search'   => ['nullable', 'string', 'max:100'],
-            'user'     => ['nullable', 'string', 'max:50'],
-            'genre'    => ['nullable', 'string', 'max:50'],
-            'year'     => ['nullable', 'integer', 'between:1900,2100'],
-            'trashed'  => ['nullable', 'in:only,with'],
-            'sort'     => ['nullable', 'in:title,released_at,created_at'],
-            'order'    => ['nullable', 'in:asc,desc'],
-            'per_page' => ['nullable', 'integer', 'between:1,50'],
+            'search'       => ['nullable', 'string', 'max:100'],
+            'user'         => ['nullable', 'string', 'max:50'],
+            'genre'        => ['nullable', 'string', 'max:50'],
+            'year'         => ['nullable', 'integer', 'between:1900,2100'],
+            'friends_only' => ['nullable', 'boolean'],
+            'trashed'      => ['nullable', 'in:only,with'],
+            'sort'         => ['nullable', 'in:title,released_at,created_at'],
+            'order'        => ['nullable', 'in:asc,desc'],
+            'per_page'     => ['nullable', 'integer', 'between:1,50'],
         ]);
 
+        $me = $request->user();
         $query = Film::query()->with(['user', 'awards'])->withCount('comments');
 
         // удалённые фильмы видит только единственный фиксированный администратор (как в веб-версии)
         if (isset($params['trashed'])) {
-            abort_unless($request->user()->isFixedAdmin(), 403, 'Удалённые фильмы доступны только администратору.');
+            abort_unless($me->isFixedAdmin(), 403, 'Удалённые фильмы доступны только администратору.');
             $params['trashed'] === 'only' ? $query->onlyTrashed() : $query->withTrashed();
         }
 
@@ -46,6 +52,9 @@ class FilmController extends Controller
         }
         if (! empty($params['year'])) {
             $query->whereYear('released_at', $params['year']);
+        }
+        if ($request->boolean('friends_only')) {
+            $query->whereIn('user_id', $me->friends()->pluck('users.id'));
         }
 
         $query->orderBy($params['sort'] ?? 'released_at', $params['order'] ?? 'asc')->orderBy('id');
@@ -72,6 +81,38 @@ class FilmController extends Controller
                 }
             }]);
         }
+
+        return FilmResource::make($film);
+    }
+
+    /** POST /api/films — создать (multipart/form-data, поле poster — файл) */
+    public function store(FilmRequest $request): JsonResponse
+    {
+        $data = Arr::except($request->validated(), ['poster']);
+        $data['poster_path'] = PosterStorage::store($request->file('poster'));
+
+        // через связь: в films.user_id записывается владелец токена
+        $film = $request->user()->films()->create($data);
+        $film->load(['user', 'awards'])->loadCount('comments');
+
+        return FilmResource::make($film)
+            ->response()
+            ->setStatusCode(201)
+            ->header('Location', route('api.films.show', $film));
+    }
+
+    /** PUT|PATCH /api/films/{id} — обновить (владелец или администратор) */
+    public function update(FilmRequest $request, Film $film): FilmResource
+    {
+        $data = Arr::except($request->validated(), ['poster']);
+
+        if ($request->hasFile('poster')) {
+            PosterStorage::delete($film->poster_path);
+            $data['poster_path'] = PosterStorage::store($request->file('poster'));
+        }
+
+        $film->update($data);
+        $film->load(['user', 'awards'])->loadCount('comments');
 
         return FilmResource::make($film);
     }

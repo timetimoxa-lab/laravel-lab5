@@ -1,0 +1,8 @@
+$kind: http-request
+url: "{{base_url}}/api/films?per_page=5"
+method: GET
+headers:
+  Accept: application/json
+queryParams:
+  per_page: "5"
+order: 1000

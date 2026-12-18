@@ -1,0 +1,10 @@
+$kind: http-request
+url: "{{base_url}}/api/films?search=квартал&sort=title&order=desc"
+method: GET
+headers:
+  Accept: application/json
+queryParams:
+  search: квартал
+  sort: title
+  order: desc
+order: 2000

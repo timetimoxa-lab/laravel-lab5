@@ -1,0 +1,7 @@
+$kind: http-request
+description: Проверка токена. Без токена вернёт 401 в JSON.
+url: "{{base_url}}/api/user"
+method: GET
+headers:
+  Accept: application/json
+order: 1000

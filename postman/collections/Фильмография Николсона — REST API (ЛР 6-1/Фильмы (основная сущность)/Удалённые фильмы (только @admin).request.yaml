@@ -1,0 +1,9 @@
+$kind: http-request
+description: Для обычного пользователя вернёт 403.
+url: "{{base_url}}/api/films?trashed=only"
+method: GET
+headers:
+  Accept: application/json
+queryParams:
+  trashed: only
+order: 4000

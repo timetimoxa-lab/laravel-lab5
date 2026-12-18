@@ -1,0 +1,14 @@
+$kind: collection
+name: "Фильмография Николсона — REST API (ЛР 6: Passport + GET) Copy 2"
+description: "Перед запуском: в профиле сайта сгенерируйте токен и вставьте его в переменную token."
+variables:
+  base_url: http://127.0.0.1:8000
+  token: ВСТАВЬТЕ_ТОКЕН_ИЗ_ПРОФИЛЯ
+  film_id: "1"
+  comment_id: "1"
+auth:
+  - id: 377b29ca-79ba-4f82-a9c3-4011c5d77ad4
+    type: bearer
+    name: bearer auth
+    credentials:
+      token: "{{token}}"

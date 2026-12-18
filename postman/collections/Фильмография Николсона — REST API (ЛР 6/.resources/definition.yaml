@@ -1,0 +1,59 @@
+$kind: collection
+name: "Фильмография Николсона — REST API (ЛР 6: Passport + GET)"
+description: "Перед запуском: в профиле сайта сгенерируйте токен и вставьте его в переменную token."
+variables:
+  - key: base_url
+    value: http://127.0.0.1:8006
+    disabled: false
+  - key: token
+    value: ""
+    disabled: false
+  - key: film_id
+    value: "1"
+    disabled: false
+  - key: comment_id
+    value: "1"
+    disabled: false
+  - key: json_web_token_12t4
+    secret: true
+    disabled: false
+  - key: auth_secret_1c3n
+    value: ""
+    disabled: false
+  - key: json_web_token_12t4
+    secret: true
+    disabled: false
+  - key: auth_secret_1c3n
+    value: ""
+    disabled: false
+  - key: auth_secret_1c3n
+    value: ""
+    disabled: false
+  - key: json_web_token_12t4
+    secret: true
+    disabled: false
+  - key: json_web_token_12t4
+    secret: true
+    disabled: false
+  - key: auth_secret_0y6m
+    secret: true
+    disabled: false
+  - key: auth_secret_058u
+    secret: true
+    disabled: false
+  - key: json_web_token_0xbf
+    secret: true
+    disabled: false
+  - key: json_web_token_0xbf
+    secret: true
+    disabled: false
+  - key: auth_secret_058u
+    secret: true
+    disabled: false
+  - key: json_web_token_0xbf
+    secret: true
+    disabled: false
+auth:
+  type: bearer
+  credentials:
+    token: "{{auth_secret_058u}}"

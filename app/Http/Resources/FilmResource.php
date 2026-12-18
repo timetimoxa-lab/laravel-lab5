@@ -2,12 +2,15 @@
 
 namespace App\Http\Resources;
 
+use App\Http\Resources\Concerns\ResolvesFriendship;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 /** Основная сущность */
 class FilmResource extends JsonResource
 {
+    use ResolvesFriendship;
+
     public function toArray(Request $request): array
     {
         $me = $request->user();
@@ -27,7 +30,14 @@ class FilmResource extends JsonResource
             'accent_color'      => $this->accent_color,
 
             'owner'             => $this->whenLoaded('user', fn () => $this->user ? UserResource::make($this->user) : null),
+            // владелец фильма — друг пользователя, по токену которого выполнен запрос
+            'is_friend'         => $this->isFriendOf($request, $this->user_id),
             'is_mine'           => (bool) $me && $this->user_id === $me->id,
+            // что разрешено этому пользователю (те же Gates, что и в веб-версии)
+            'abilities'         => $me ? [
+                'update' => $me->can('update-film', $this->resource),
+                'delete' => $me->can('delete-film', $this->resource),
+            ] : null,
 
             'awards'            => AwardResource::collection($this->whenLoaded('awards')),
             'comments_count'    => $this->whenCounted('comments'),

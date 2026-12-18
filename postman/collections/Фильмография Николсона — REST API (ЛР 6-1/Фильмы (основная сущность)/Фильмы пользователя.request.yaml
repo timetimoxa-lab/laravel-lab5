@@ -1,0 +1,8 @@
+$kind: http-request
+url: "{{base_url}}/api/films?user=ivan"
+method: GET
+headers:
+  Accept: application/json
+queryParams:
+  user: ivan
+order: 3000

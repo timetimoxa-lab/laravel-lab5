@@ -1,0 +1,17 @@
+# Use this workspace to collaborate
+workspace:
+  id: 9688ad50-6ccf-45a6-8076-67ead5bc6d43
+
+# Each entry here maps a local resource to one or more corresponding objects in Postman Cloud
+
+cloudResources:
+  collections:
+    ../postman/collections/Фильмография Николсона — REST API (ЛР 6: d9b4b92d-b479-44c5-95cf-66abb0fceea8
+    ../postman/collections/Фильмография Николсона — REST API (ЛР 6-1: 302480f5-b946-49d8-96b1-b436e69bba93
+    ../postman/collections/Фильмография Николсона — REST API (ЛР 6-2: 52315ed7-1885-4c25-a362-7b68c606245f
+
+# All resources in the `postman/` folder are automatically registered in Local View.
+# Point to additional files outside the `postman/` folder to register them individually. Example:
+#localResources:
+#  collections:
+#    - ../tests/E2E Test Collection/

@@ -1,0 +1,774 @@
+{
+  "info": {
+    "name": "Фильмография Николсона — REST API (ЛР 7: POST/PUT, is_friend)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Перед запуском: в профиле сайта сгенерируйте токен и вставьте его в переменную token."
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:8000"
+    },
+    {
+      "key": "token",
+      "value": "ВСТАВЬТЕ_ТОКЕН_ИЗ_ПРОФИЛЯ"
+    },
+    {
+      "key": "film_id",
+      "value": "1"
+    },
+    {
+      "key": "comment_id",
+      "value": "1"
+    }
+  ],
+  "item": [
+    {
+      "name": "Авторизация",
+      "item": [
+        {
+          "name": "Кто я (владелец токена)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/user",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "user"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Мои друзья",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/friends",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "friends"
+              ]
+            },
+            "description": ""
+          }
+        }
+      ]
+    },
+    {
+      "name": "Фильмы (основная сущность)",
+      "item": [
+        {
+          "name": "Список фильмов",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/films?per_page=5",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "films"
+              ],
+              "query": [
+                {
+                  "key": "per_page",
+                  "value": "5"
+                }
+              ]
+            },
+            "description": "В каждой записи есть is_friend: владелец фильма — друг владельца токена."
+          }
+        },
+        {
+          "name": "Только фильмы друзей",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/films?friends_only=1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "films"
+              ],
+              "query": [
+                {
+                  "key": "friends_only",
+                  "value": "1"
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Поиск и сортировка",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/films?search=квартал&sort=title&order=desc",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "films"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "квартал"
+                },
+                {
+                  "key": "sort",
+                  "value": "title"
+                },
+                {
+                  "key": "order",
+                  "value": "desc"
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Удалённые фильмы (только @admin)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/films?trashed=only",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "films"
+              ],
+              "query": [
+                {
+                  "key": "trashed",
+                  "value": "only"
+                }
+              ]
+            },
+            "description": "Для обычного пользователя вернёт 403."
+          }
+        },
+        {
+          "name": "Один фильм + комментарии",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/films/{{film_id}}?include=comments",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "films",
+                "{{film_id}}"
+              ],
+              "query": [
+                {
+                  "key": "include",
+                  "value": "comments"
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Создать фильм (form-data + постер)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/films",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "films"
+              ]
+            },
+            "description": "Выберите файл в поле poster (jpg/png). Ответ 201 + заголовок Location.",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "title",
+                  "value": "Сияние",
+                  "type": "text"
+                },
+                {
+                  "key": "original_title",
+                  "value": "The Shining",
+                  "type": "text"
+                },
+                {
+                  "key": "genre",
+                  "value": "Ужасы",
+                  "type": "text"
+                },
+                {
+                  "key": "role",
+                  "value": "Джек Торранс",
+                  "type": "text"
+                },
+                {
+                  "key": "released_at",
+                  "value": "1980-05-23",
+                  "type": "text"
+                },
+                {
+                  "key": "short_description",
+                  "value": "Писатель с семьёй зимует в пустом отеле, и тот начинает сводить его с ума.",
+                  "type": "text"
+                },
+                {
+                  "key": "description",
+                  "value": "Джек Торранс устраивается зимним смотрителем в изолированный горный отель. Одиночество и призраки прошлого постепенно разрушают его рассудок и превращают семейный отпуск в кошмар.",
+                  "type": "text"
+                },
+                {
+                  "key": "accent_color",
+                  "value": "#8b1e2d",
+                  "type": "text"
+                },
+                {
+                  "key": "poster",
+                  "type": "file",
+                  "src": []
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Обновить фильм целиком (PUT, JSON)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/films/{{film_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "films",
+                "{{film_id}}"
+              ]
+            },
+            "description": "Только владелец фильма или администратор, иначе 403.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Сияние\",\n  \"original_title\": \"The Shining\",\n  \"genre\": \"Ужасы\",\n  \"role\": \"Джек Торранс\",\n  \"released_at\": \"1980-05-23\",\n  \"short_description\": \"Писатель с семьёй зимует в пустом отеле, и тот начинает сводить его с ума.\",\n  \"description\": \"Джек Торранс устраивается зимним смотрителем в изолированный горный отель. Одиночество и призраки прошлого постепенно разрушают его рассудок и превращают семейный отпуск в кошмар.\",\n  \"accent_color\": \"#8b1e2d\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Обновить часть полей (PATCH)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/films/{{film_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "films",
+                "{{film_id}}"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"short_description\": \"Новое краткое описание фильма, не короче двадцати символов.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Обновить фильм с новым постером (POST + _method=PUT)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/films/{{film_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "films",
+                "{{film_id}}"
+              ]
+            },
+            "description": "PHP не разбирает multipart в PUT, поэтому файл отправляют POST-запросом с _method=PUT.",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "_method",
+                  "value": "PUT",
+                  "type": "text"
+                },
+                {
+                  "key": "title",
+                  "value": "Сияние",
+                  "type": "text"
+                },
+                {
+                  "key": "original_title",
+                  "value": "The Shining",
+                  "type": "text"
+                },
+                {
+                  "key": "genre",
+                  "value": "Ужасы",
+                  "type": "text"
+                },
+                {
+                  "key": "role",
+                  "value": "Джек Торранс",
+                  "type": "text"
+                },
+                {
+                  "key": "released_at",
+                  "value": "1980-05-23",
+                  "type": "text"
+                },
+                {
+                  "key": "short_description",
+                  "value": "Писатель с семьёй зимует в пустом отеле, и тот начинает сводить его с ума.",
+                  "type": "text"
+                },
+                {
+                  "key": "description",
+                  "value": "Джек Торранс устраивается зимним смотрителем в изолированный горный отель. Одиночество и призраки прошлого постепенно разрушают его рассудок и превращают семейный отпуск в кошмар.",
+                  "type": "text"
+                },
+                {
+                  "key": "accent_color",
+                  "value": "#8b1e2d",
+                  "type": "text"
+                },
+                {
+                  "key": "poster",
+                  "type": "file",
+                  "src": []
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Комментарии (вспомогательная сущность)",
+      "item": [
+        {
+          "name": "Список комментариев (с данными фильма)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/comments?per_page=10",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "comments"
+              ],
+              "query": [
+                {
+                  "key": "per_page",
+                  "value": "10"
+                }
+              ]
+            },
+            "description": "В каждом комментарии есть объект film и is_friend автора."
+          }
+        },
+        {
+          "name": "Комментарии друзей",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/comments?friends_only=1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "comments"
+              ],
+              "query": [
+                {
+                  "key": "friends_only",
+                  "value": "1"
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Комментарии фильма",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/films/{{film_id}}/comments",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "films",
+                "{{film_id}}",
+                "comments"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Один комментарий",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/comments/{{comment_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "comments",
+                "{{comment_id}}"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Добавить комментарий",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/comments",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "comments"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"film_id\": 1,\n  \"body\": \"Отличная роль, смотрится на одном дыхании.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Добавить комментарий к фильму",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/films/{{film_id}}/comments",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "films",
+                "{{film_id}}",
+                "comments"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"body\": \"Согласен, финал запоминается надолго.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Изменить свой комментарий (PUT)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/comments/{{comment_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "comments",
+                "{{comment_id}}"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"body\": \"Исправленный текст комментария.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Проверка ограничений (ожидаются ошибки)",
+      "item": [
+        {
+          "name": "Спецсимволы -> 422",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/comments",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "comments"
+              ]
+            },
+            "description": "Ожидается 422.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"film_id\": 1,\n  \"body\": \"Привет <script> !!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Короткое описание -> 422",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/films/{{film_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "films",
+                "{{film_id}}"
+              ]
+            },
+            "description": "Ожидается 422: меньше 20 символов и 4 слов.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Новое название\",\n  \"original_title\": \"The Shining\",\n  \"genre\": \"Ужасы\",\n  \"role\": \"Джек Торранс\",\n  \"released_at\": \"1980-05-23\",\n  \"short_description\": \"Коротко\",\n  \"description\": \"Джек Торранс устраивается зимним смотрителем в изолированный горный отель. Одиночество и призраки прошлого постепенно разрушают его рассудок и превращают семейный отпуск в кошмар.\",\n  \"accent_color\": \"#8b1e2d\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
